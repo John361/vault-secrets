@@ -45,3 +45,17 @@ services:
       interval: 30s
       retries: 5
       timeout: 10s
+
+  prometheus:
+    image: prom/prometheus:v3.13.4
+    container_name: "prometheus"
+    hostname: prometheus
+    ports:
+      - "9090:9090"
+    restart: no
+    healthcheck:
+      test: [ "CMD", "promtool", "check", "healthy" ]
+      start_period: 20s
+      interval: 30s
+      retries: 5
+      timeout: 10s
