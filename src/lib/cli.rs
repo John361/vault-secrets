@@ -12,7 +12,8 @@ pub struct Cli {
 
     #[arg(
         long = "config",
-        required = true,
+        default_value = "/etc/vault-secrets/app.conf.yml",
+        required = false,
         help = "Path to config file (required)"
     )]
     pub config: String,
@@ -165,7 +166,7 @@ mod tests {
     }
 
     #[test]
-    fn test_cli_missing_config() {
+    fn test_cli_default_config() {
         let args = vec![
             "vault-secrets",
             "find",
@@ -177,8 +178,8 @@ mod tests {
             "password",
         ];
 
-        let err = Cli::try_load_from(args).unwrap_err();
-        assert_eq!(err.kind(), ErrorKind::MissingRequiredArgument);
+        let cli = Cli::try_load_from(args).unwrap();
+        assert_eq!(cli.config, "/etc/vault-secrets/app.conf.yml");
     }
 
     #[test]
