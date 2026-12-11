@@ -38,10 +38,11 @@ impl VaultExportBusiness {
         let result = EncryptedSecret::encrypt(result, encryption_passphrase)?;
 
         let file_path = output_folder.join(format!("{}{FILE_EXTENSION}", mount.name));
-        let file = std::fs::File::create(&file_path)
-            .with_context(|| format!("Failed to create file: {file_path:?}"))?;
+        let content = serde_json::to_string_pretty(&result)
+            .with_context(|| format!("Failed to serialize data for file: {file_path:?}"))?;
 
-        serde_json::to_writer_pretty(file, &result)
+        tokio::fs::write(&file_path, content)
+            .await
             .with_context(|| format!("Failed to write to file: {file_path:?}"))?;
 
         tracing::debug!("Exported secrets written in file");

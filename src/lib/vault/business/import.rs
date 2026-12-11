@@ -1,5 +1,6 @@
-use std::io::Read;
 use std::path::Path;
+
+use tokio::io::AsyncReadExt;
 
 use anyhow::{Context, Result};
 
@@ -33,9 +34,11 @@ impl VaultImportBusiness {
         let file_path = input_folder.join(format!("{}{FILE_EXTENSION}", mount.name));
         let mut file_content = String::new();
 
-        std::fs::File::open(&file_path)
+        tokio::fs::File::open(&file_path)
+            .await
             .with_context(|| format!("Failed to open file: {file_path:?}"))?
             .read_to_string(&mut file_content)
+            .await
             .with_context(|| format!("Failed to read file content: {file_path:?}"))?;
 
         let file_content: EncryptedSecret = serde_json::from_str(&file_content)
