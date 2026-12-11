@@ -34,3 +34,4 @@ import:
 
 request_interval_ms: 200
 encryption_passphrase: "changeme"
+metrics_push_gateway_url: "http://127.0.0.1:9090"

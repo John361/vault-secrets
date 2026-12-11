@@ -2,11 +2,17 @@ use anyhow::Result;
 
 use crate::cli::{Cli, Commands};
 use crate::config::AppConfig;
+use crate::metrics::MetricsClient;
 use crate::vault::{VaultExportBusiness, VaultFindBusiness, VaultImportBusiness};
 
 pub async fn run() -> Result<()> {
     let cli = Cli::load();
     let config = AppConfig::load(&cli.config)?;
+    let metrics = if let Some(url) = config.metrics_push_gateway_url {
+        Some(MetricsClient::new(url))
+    } else {
+        None
+    };
 
     match cli.command {
         Commands::Find(args) => {
@@ -23,16 +29,29 @@ pub async fn run() -> Result<()> {
             let business =
                 VaultExportBusiness::new(config.connection, config.request_interval_ms).await?;
             let encryption_passphrase = config.encryption_passphrase;
+            let mut successes = 0;
 
-            for mount in config.export.mounts {
-                business
+            for mount in &config.export.mounts {
+                let result = business
                     .export(
-                        &mount,
+                        mount,
                         &args.path,
                         &args.output_folder,
                         encryption_passphrase.clone(),
                     )
-                    .await?;
+                    .await;
+
+                if result.is_ok() {
+                    successes += 1;
+                }
+            }
+
+            if let Some(metrics) = metrics {
+                if successes == config.export.mounts.len() {
+                    metrics.push("export", true).await?
+                } else {
+                    metrics.push("export", false).await?
+                }
             }
         }
 
@@ -40,11 +59,24 @@ pub async fn run() -> Result<()> {
             let business =
                 VaultImportBusiness::new(config.connection, config.request_interval_ms).await?;
             let encryption_passphrase = config.encryption_passphrase;
+            let mut successes = 0;
 
-            for mount in config.import.mounts {
-                business
-                    .import(&mount, &args.input_folder, encryption_passphrase.clone())
-                    .await?;
+            for mount in &config.import.mounts {
+                let result = business
+                    .import(mount, &args.input_folder, encryption_passphrase.clone())
+                    .await;
+
+                if result.is_ok() {
+                    successes += 1;
+                }
+            }
+
+            if let Some(metrics) = metrics {
+                if successes == config.import.mounts.len() {
+                    metrics.push("import", true).await?
+                } else {
+                    metrics.push("import", false).await?
+                }
             }
         }
     }

@@ -12,6 +12,7 @@ pub struct AppConfig {
     pub import: VaultImportConfig,
     pub request_interval_ms: u64,
     pub encryption_passphrase: Secret,
+    pub metrics_push_gateway_url: Option<String>,
 }
 
 impl AppConfig {
@@ -69,6 +70,7 @@ mod tests {
               engine: "Kv2"
         request_interval_ms: 200
         encryption_passphrase: "changeme"
+        metrics_push_gateway_url: "http://localhost:9090"
     "#;
 
         let temp_file = NamedTempFile::new().unwrap();
@@ -83,6 +85,7 @@ mod tests {
         assert_eq!(config.connection.address, "http://localhost:8200");
         assert_eq!(config.request_interval_ms, 200);
         assert_eq!(config.encryption_passphrase.deref(), "changeme");
+        assert_eq!(config.metrics_push_gateway_url.unwrap(), "http://localhost:9090");
 
         match config.connection.mode {
             VaultConnectionModeConfig::UserPass(auth) => {
@@ -116,6 +119,7 @@ mod tests {
               engine: "Kv2"
         request_interval_ms: 200
         encryption_passphrase: "changeme"
+        metrics_push_gateway_url: "http://localhost:9090"
     "#;
 
         let temp_file = NamedTempFile::new().unwrap();
@@ -130,6 +134,7 @@ mod tests {
         assert_eq!(config.connection.address, "http://localhost:8200");
         assert_eq!(config.request_interval_ms, 200);
         assert_eq!(config.encryption_passphrase.deref(), "changeme");
+        assert_eq!(config.metrics_push_gateway_url.unwrap(), "http://localhost:9090");
 
         match config.connection.mode {
             VaultConnectionModeConfig::Token(auth) => {

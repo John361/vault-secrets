@@ -3,10 +3,11 @@ pub fn init_tracing() {
         .with_max_level(tracing::Level::DEBUG)
         .with_env_filter(
             tracing_subscriber::EnvFilter::from_default_env()
-                .add_directive("vaultrs::client=warn".parse().unwrap())
-                .add_directive("rustify=warn".parse().unwrap())
+                .add_directive("hyper_util=warn".parse().unwrap())
                 .add_directive("reqwest=warn".parse().unwrap())
-                .add_directive("hyper_util=warn".parse().unwrap()),
+                .add_directive("rustify=warn".parse().unwrap())
+                .add_directive("rustls_platform_verifier=warn".parse().unwrap())
+                .add_directive("vaultrs::client=warn".parse().unwrap()),
         )
         .init();
 
