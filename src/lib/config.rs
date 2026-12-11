@@ -85,7 +85,10 @@ mod tests {
         assert_eq!(config.connection.address, "http://localhost:8200");
         assert_eq!(config.request_interval_ms, 200);
         assert_eq!(config.encryption_passphrase.deref(), "changeme");
-        assert_eq!(config.metrics_push_gateway_url.unwrap(), "http://localhost:9090");
+        assert_eq!(
+            config.metrics_push_gateway_url.unwrap(),
+            "http://localhost:9090"
+        );
 
         match config.connection.mode {
             VaultConnectionModeConfig::UserPass(auth) => {
@@ -134,7 +137,10 @@ mod tests {
         assert_eq!(config.connection.address, "http://localhost:8200");
         assert_eq!(config.request_interval_ms, 200);
         assert_eq!(config.encryption_passphrase.deref(), "changeme");
-        assert_eq!(config.metrics_push_gateway_url.unwrap(), "http://localhost:9090");
+        assert_eq!(
+            config.metrics_push_gateway_url.unwrap(),
+            "http://localhost:9090"
+        );
 
         match config.connection.mode {
             VaultConnectionModeConfig::Token(auth) => {

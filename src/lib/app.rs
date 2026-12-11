@@ -8,11 +8,7 @@ use crate::vault::{VaultExportBusiness, VaultFindBusiness, VaultImportBusiness};
 pub async fn run() -> Result<()> {
     let cli = Cli::load();
     let config = AppConfig::load(&cli.config)?;
-    let metrics = if let Some(url) = config.metrics_push_gateway_url {
-        Some(MetricsClient::new(url))
-    } else {
-        None
-    };
+    let metrics = config.metrics_push_gateway_url.map(MetricsClient::new);
 
     match cli.command {
         Commands::Find(args) => {
